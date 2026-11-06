@@ -67,7 +67,7 @@ grep -rn '\[\[' .
 | Umsatzsteuer | Kleinunternehmer nach § 19 UStG (keine USt-IdNr.) | Impressum |
 | Hosting | GitHub Pages (GitHub, Inc., USA) | Datenschutz § 3 |
 | Supabase-Region | Frankfurt am Main, Deutschland (EU) | Datenschutz § 7 |
-| Testphase | 3 Tage — wortgleich zum Badge „3 TAGE GRATIS“ in `lib/screens/paywall/steps/step_subscription.dart` | Nutzungsbedingungen § 5 |
+| Testphase | keine (seit November 2026 entfallen) — § 5 nennt deshalb keine | Nutzungsbedingungen § 5 |
 
 Zwei Punkte hängen an Entscheidungen, die noch nicht gefallen sind:
 
