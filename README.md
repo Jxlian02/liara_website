@@ -13,11 +13,12 @@ Ordner hier wird von Flutter nicht angefasst.
 | `datenschutz.html` | Datenschutzerklärung | App Store Connect (Pflichtfeld), Art. 13 DSGVO |
 | `nutzungsbedingungen.html` | EULA + Abobedingungen + Gesundheitshinweis | Apple Schedule 2 |
 | `support.html` | Kontakt + FAQ | App Store Connect (Pflichtfeld) |
-| `style.css` | gemeinsames Stylesheet; Farben/Radien/Schatten 1:1 aus `lib/theme/app_theme.dart` | — |
+| `en/` | englische Fassung derselben fünf Seiten: `index`, `privacy`, `terms`, `imprint`, `support` — Ziel der App für **jede** Nicht-Deutsch-Sprache | — |
+| `style.css` | gemeinsames Stylesheet; Farben/Radien/Schatten 1:1 aus `lib/theme/app_theme.dart` (Burgund/Blush) | — |
 | `assets/wordmark.png` | Wortmarke im Seitenkopf — **lokale Kopie** von `assets/images/wordmark.png` | — |
 | `assets/favicon.png` | Tab-Icon und Apple-Touch-Icon (180 px, aus dem App-Icon) | — |
-| `assets/og-image.png` | Vorschaubild beim Teilen (1200 × 630, Wortmarke auf Ivory) | — |
-| `assets/screen-*.png/.jpg` | drei Produkt-Screenshots auf der Startseite (Auswahl aus den App-Store-Motiven) — siehe „Screenshots erneuern" | — |
+| `assets/og-image.png` | Vorschaubild beim Teilen (1200 × 630, Wortmarke + Tagline auf Blush) | — |
+| `assets/screen-*.jpg`, `assets/en/screen-*.jpg` | je drei Produkt-Screenshots auf der Startseite (deutsche bzw. englische App) — siehe „Screenshots erneuern" | — |
 
 ## Die eine Regel
 
@@ -29,12 +30,12 @@ wahr sind — und dass die Seite ohne Consent-Banner auskommt.
 Prüfung vor jedem Upload:
 
 ```bash
-grep -nE '(src|<link[^>]*href)="https?:' *.html   # muss leer sein
-grep -n '<script' *.html                          # muss leer sein
+grep -rnE '(src|<link[^>]*href)="https?:' --include='*.html' . | grep -v 'rel="alternate"'   # muss leer sein
+grep -rn '<script' --include='*.html' .                                                    # muss leer sein
 ```
 
-Erlaubte Ausnahmen sind genau zwei, und beide laden im Browser des Besuchers
-nichts nach:
+Erlaubte Ausnahmen sind genau drei, und keine lädt im Browser des Besuchers
+etwas nach:
 
 1. `<a href="https://…">`-Textlinks (derzeit zwei, beide in den
    Nutzungsbedingungen: Apples Erstattungsformular in Abschnitt 6 und Apples
@@ -45,8 +46,12 @@ nichts nach:
    Vorschaubild auflösen können. Sie wird **serverseitig vom Crawler** geholt,
    nie von der Seite selbst. **Achtung:** diese URL ist die einzige Stelle, an
    der die Domain fest verdrahtet ist — bei einem Domainwechsel mit anpassen.
+3. `<link rel="alternate" hreflang="…" href="https://liara-manifestation.com/…">`
+   — sagt Suchmaschinen, welche Seite die andere Sprache ist. Google verlangt
+   dafür absolute URLs; ein Browser lädt diese Links nicht. Auch sie hängen an
+   der Domain.
 
-Die Prüf-Greps oben schlagen auf beide bewusst nicht an.
+Die Prüf-Greps oben schlagen auf alle drei bewusst nicht an.
 
 ## Die eingetragenen Angaben
 
@@ -56,7 +61,7 @@ nichts mehr findet (diese Datei schreibt die Klammern deshalb bewusst nirgends
 wörtlich — sonst schlägt der Check auf sich selbst an):
 
 ```bash
-grep -rn '\[\[' .
+grep -rn '\[\[' --include='*.html' .
 ```
 
 | Angabe | Wert | Steht in |
@@ -90,10 +95,41 @@ Endet er, fällt die Grundlage der Angabe weg und die Adresse muss ersetzt werde
 ## Lokal ansehen
 
 ```bash
-python3 -m http.server 8080    # in diesem Ordner, dann http://localhost:8080
+python3 tools/site_preview.py   # aus dem Flutter-Projekt-Root, dann http://localhost:8080
 ```
 
-Im Netzwerk-Tab darf ausschließlich `localhost` auftauchen.
+`python3 -m http.server` reicht nicht mehr: die Links sind endungslos
+(`/datenschutz`), und das löst nur GitHub Pages auf — `tools/site_preview.py`
+macht genau diese eine Auflösung nach. Im Netzwerk-Tab darf ausschließlich
+`localhost` auftauchen.
+
+## Saubere URLs und Sprachen
+
+Alle Links sind **Root-Pfade ohne Endung**: `/datenschutz`, `/en/privacy`,
+`/assets/…`. GitHub Pages liefert für `/datenschutz` die Datei
+`datenschutz.html` aus, und `/en/` die Datei `en/index.html`. Die Dateien
+behalten deshalb ihre Endung — und die **alten `.html`-Adressen** funktionieren
+weiter. Das ist Pflicht: ausgelieferte App-Versionen und App Store Connect
+verlinken sie.
+
+**DON'T** die Seiten nicht in Ordner umziehen (`datenschutz/index.html`): dann
+wäre `/datenschutz.html` ein 404.
+
+| Deutsch | Englisch |
+|---|---|
+| `/` | `/en/` |
+| `/datenschutz` | `/en/privacy` |
+| `/nutzungsbedingungen` | `/en/terms` |
+| `/impressum` | `/en/imprint` |
+| `/support` | `/en/support` |
+
+Jede Seite verlinkt ihr Gegenstück im Kopf (`.lang`) und in den
+`hreflang`-Angaben; `x-default` ist Englisch, weil alle Nicht-Deutsch-Sprachen
+dort landen. Die englischen Rechtstexte sind **Lesefassungen** und sagen das
+oben selbst — verbindlich ist die deutsche Fassung. Eine inhaltliche Änderung
+an einem Rechtstext gehört deshalb immer in **beide** Dateien, samt
+Stand-Datum. Saisonale Aktionen gibt es in der App nur auf Deutsch; die
+englische Startseite zeigt statt dieser Karte die eigenen Affirmationen.
 
 ## Veröffentlichen
 
@@ -107,9 +143,8 @@ zeigt unter einer `*.github.io`-Adresse ins Leere. Einzurichten über
 Repository → Settings → Pages → Custom domain (legt die `CNAME`-Datei selbst an),
 dazu der DNS-Eintrag beim Domain-Anbieter und „Enforce HTTPS“.
 
-Die Links sind relativ (`datenschutz.html`), damit die Seite lokal und auf
-jedem Host funktioniert. Viele Hoster liefern zusätzlich saubere URLs ohne
-Endung aus (`/datenschutz`); beide Formen führen dann ans Ziel.
+Die Links setzen voraus, dass der Hoster endungslose URLs auflöst (siehe
+„Saubere URLs und Sprachen"). Bei einem Hosterwechsel ist das die erste Frage.
 
 ## Screenshots erneuern
 
@@ -127,27 +162,49 @@ tools/store_shots/capture.sh              # alle Motive, oder z. B. `capture.sh 
 node tools/store_shots/render.mjs         # Store-Bilder gleich mit nachziehen
 ```
 
+Für die Website reichen drei Motive: `capture.sh streak categories category`.
 Danach auf 580 px Breite skalieren (ergibt 580 × 1260 — so steht es in den
-`width`/`height`-Attributen von `index.html`):
+`width`/`height`-Attributen von `index.html`), alle drei als JPEG
+(`sips --resampleWidth 580 -s format jpeg -s formatOptions 80 <quelle> --out <ziel>`).
+Auch Home ist seit der Foto-Collage JPEG — als PNG war es über 500 KB.
 
 | Rohaufnahme | Website-Datei |
 |---|---|
-| `02-streak.png` | `assets/screen-home.png` |
+| `02-streak.png` | `assets/screen-home.jpg` |
 | `03-categories.png` | `assets/screen-categories.jpg` |
 | `04-category.png` | `assets/screen-category.jpg` |
 
-Der flächige Home-Screen bleibt PNG (`sips --resampleWidth 580 <quelle> --out <ziel>`),
-die beiden bildlastigen werden JPEG (zusätzlich `-s format jpeg -s formatOptions 80`)
-— als PNG wären sie um ein Vielfaches größer. Bei neuem Bildinhalt die
-`alt`-Texte in `index.html` mitziehen: sie beschreiben, was tatsächlich zu sehen
-ist.
+**Englische Bilder** (`assets/en/`): Die App folgt der Gerätesprache, also wird
+der Simulator umgestellt, aufgenommen und wieder zurückgestellt:
+
+```bash
+UDID=BFD88FDB-7599-45C1-B8B4-3EBF046BCB38      # aus tools/store_shots/shots.json
+xcrun simctl spawn $UDID defaults write -g AppleLanguages -array en-US de-DE
+xcrun simctl spawn $UDID defaults write -g AppleLocale -string en_US
+xcrun simctl shutdown $UDID                     # capture.sh bootet ihn neu
+tools/store_shots/capture.sh streak categories category
+# … skalieren wie oben, Ziel assets/en/ — danach zurück:
+xcrun simctl spawn $UDID defaults write -g AppleLanguages -array de-DE en-DE
+xcrun simctl spawn $UDID defaults write -g AppleLocale -string de_DE
+xcrun simctl shutdown $UDID
+```
+
+Achtung: `capture.sh` schreibt in `build/store_shots/raw/` — die deutschen
+Rohaufnahmen für die Store-Bilder vorher sichern. Aufgenommen wird mit einem
+Debug-Build, der auch **unveröffentlichte** saisonale Aktionen zeigt; vor dem
+Upload prüfen, dass das Home-Bild keine Aktion verrät, die noch nicht live
+ist. Bei neuem Bildinhalt die `alt`-Texte in beiden `index.html` mitziehen:
+sie beschreiben, was tatsächlich zu sehen ist.
 
 ## Verdrahtung in der App
 
-Die drei Rechtstext-URLs liegen an **einer** Stelle: `lib/config/legal_config.dart`
-(`LegalConfig.privacyPolicy` / `.terms` / `.imprint`, alle unter `baseUrl`).
-`test/legal_links_test.dart` prüft Schema und Domain — ein Domainwechsel ist
-eine Zeile, und eine zurückgebliebene Adresse fällt im Test auf.
+Die Rechtstext-URLs liegen an **einer** Stelle: `lib/config/legal_config.dart`
+(`LegalConfig.privacyPolicy` / `.terms` / `.imprint` und die `…En`-Fassungen,
+alle unter `baseUrl`, ohne `.html`). Die Screens fragen
+`privacyPolicyFor(sprache)` usw.: `de` bekommt Deutsch, jede andere
+App-Sprache Englisch. `test/legal_links_test.dart` prüft Schema, Domain und
+**dass zu jeder URL eine Datei in `site/` liegt** — wer hier eine Seite
+umbenennt, bricht den Test.
 
 Erledigt:
 
@@ -159,10 +216,10 @@ Erledigt:
 - Profil → Abschnitt „Rechtliches" mit allen drei Links
   (`profile_screen.dart`, `_buildLegalCard`).
 
-Noch offen:
+Noch offen (außerhalb des Repos):
 
-- `lib/screens/update/force_update_screen.dart` → `kAppStoreUrl` bleibt leer,
-  bis die App gelistet ist (der Screen sperrt auch ohne Button).
-- RevenueCat-Dashboard → Paywall-Footer: Datenschutz- und Terms-Link
-- App Store Connect → Privacy-Policy-URL, Support-URL, Lizenzvereinbarung,
-  Länderverfügbarkeit DE/AT/CH
+- RevenueCat-Dashboard → Paywall-Footer: Datenschutz- und Terms-Link, je
+  Sprache die passende Fassung.
+- App Store Connect → in der **englischen** Lokalisierung Privacy-Policy-URL
+  `https://liara-manifestation.com/en/privacy` und Support-URL
+  `https://liara-manifestation.com/en/support`.

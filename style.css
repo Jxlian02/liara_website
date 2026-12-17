@@ -12,34 +12,36 @@
 :root {
   color-scheme: light;
 
-  /* Flächen */
-  --background: #f7f3e3;   /* Ivory — Markengrund */
-  --surface: #fdfbf1;
-  --surface-alt: #ede8d5;
+  /* Flächen — Blush */
+  --background: #efdfd0;   /* Blush — Markengrund */
+  --surface: #f8eee5;
+  --surface-alt: #e7d3c5;
 
-  /* Schrift */
-  --text: #45482c;         /* Olive — dunkelster Kern der Logo-Schrift */
-  --text-muted: #5f6140;
-  --text-faint: #9aa07e;
+  /* Schrift — Burgund */
+  --text: #430011;
+  --text-muted: #703642;
+  --text-faint: #b48c8f;
 
   /* Akzent — dezent, NICHT die CTA-Fläche (Ink-Fill-Regel der App) */
-  --accent: #5f6435;
-  --accent-soft: #dde3c6;
-  --selected-fill: #edf0dc;
-  --on-accent: #f7f3e3;
+  --accent: #7a2236;
+  --accent-soft: #edd3cc;
+  --selected-fill: #f3e0d9;
+  --on-accent: #f8eee5;
 
-  /* Kontraststarke Füllfläche: Ink trägt, Ivory schreibt darauf */
-  --ink: #383c23;
-  --on-ink: #f7f3e3;
+  /* Kontraststarke Füllfläche: Burgund trägt, Blush schreibt darauf */
+  --ink: #430011;
+  --ink-top: #541223;      /* inkCardTop — oberes Ende von inkCardGradient() */
+  --on-ink: #efdfd0;
+  --on-ink-muted: #cfb4ac;
 
-  --border: #e3ddc7;
-  --image-border: #c3d1a2;
+  --border: #e2cabe;
+  --image-border: #e3c3bc;
   --image-border-width: 1px;
 
-  /* Schatten — Basis #2B2F1C, Alphas wie shadowLevel1/2/Hero */
-  --shadow-1: 0 2px 8px rgba(43, 47, 28, 0.04);
-  --shadow-2: 0 3px 10px rgba(43, 47, 28, 0.05);
-  --shadow-hero: 0 8px 24px rgba(43, 47, 28, 0.12);
+  /* Schatten — Basis #2A000B, Alphas wie shadowLevel1/2/Hero */
+  --shadow-1: 0 2px 8px rgba(42, 0, 11, 0.04);
+  --shadow-2: 0 3px 10px rgba(42, 0, 11, 0.05);
+  --shadow-hero: 0 8px 24px rgba(42, 0, 11, 0.12);
 
   /* Radien — AppRadius */
   --r-button: 32px;
@@ -92,9 +94,40 @@ header.site {
   padding: 28px 0 4px;
 }
 
+header.site .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 header.site .brand {
   display: inline-block;
   line-height: 0;
+}
+
+/* Sprachumschalter — ein Textlink zur Gegenseite, ohne Skript. Auf der
+   Startseite (ohne Kopf) schwebt er oben rechts über dem Hero. */
+.lang {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: var(--r-button);
+  padding: 6px 14px;
+  background: var(--surface);
+}
+
+.lang:hover {
+  color: var(--text);
+}
+
+.top-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 20px;
 }
 
 header.site .brand img {
@@ -125,7 +158,7 @@ h2 {
   margin: 48px 0 12px;
 }
 
-/* Kleiner Oliv-Marker statt durchgezogener Trennlinie: gliedert ruhiger,
+/* Kleiner Burgund-Marker statt durchgezogener Trennlinie: gliedert ruhiger,
    besonders in langen Rechtstexten. */
 h2::before {
   content: "";
@@ -219,7 +252,7 @@ address {
 
 .hero {
   text-align: center;
-  padding: 56px 0 8px;
+  padding: 28px 0 8px;
 }
 
 .hero__mark {
@@ -248,7 +281,7 @@ address {
 /* ---------- Startseite: Screenshots ---------- */
 
 /* Echte Screenshots statt eines nachgebauten Geräterahmens: das Bild bringt
-   seine eigenen Rundungen mit, der Rahmen ist derselbe feine Salbeirand wie
+   seine eigenen Rundungen mit, der Rahmen ist derselbe feine Roséton wie
    auf den Bildkacheln der App (--image-border). */
 
 .shots {
@@ -344,9 +377,10 @@ address {
   margin-bottom: 0;
 }
 
-/* Kontraststarke Fläche: Ink füllt, Ivory schreibt — Ink-Fill-Regel. */
+/* Kontraststarke Fläche: Burgund füllt, Blush schreibt — Ink-Fill-Regel.
+   Der Verlauf ist inkCardGradient() der dunklen Home-Kärtchen. */
 .cta {
-  background: var(--ink);
+  background: linear-gradient(180deg, var(--ink-top), var(--ink));
   color: var(--on-ink);
   border-radius: var(--r-card-lg);
   padding: 40px 32px;
@@ -364,14 +398,14 @@ address {
 }
 
 .cta p {
-  color: rgba(247, 243, 227, 0.78);
+  color: var(--on-ink-muted);
   max-width: 46ch;
   margin: 0 auto 24px;
 }
 
 /* Nur Fließtext-Links im dunklen Block — der Button bringt seine eigene
-   Farbgebung mit (Ivory-Fläche, Ink-Schrift). Ohne :not(.btn) gewinnt diese
-   Regel über `.btn` und das Label wird ivory auf ivory. */
+   Farbgebung mit (Blush-Fläche, Burgund-Schrift). Ohne :not(.btn) gewinnt
+   diese Regel über `.btn` und das Label wird Blush auf Blush. */
 .cta a:not(.btn) {
   color: var(--on-ink);
 }
@@ -389,6 +423,12 @@ address {
 .btn:hover {
   color: var(--ink);
   opacity: 0.9;
+}
+
+/* Kleine Zusatzzeile unter einem Abschnitt (z. B. Sprachen) */
+.note {
+  font-size: 15px;
+  color: var(--text-muted);
 }
 
 /* FAQ-Karten auf der Support-Seite */
@@ -511,7 +551,7 @@ footer.site .sep {
   }
 
   .hero {
-    padding-top: 36px;
+    padding-top: 16px;
   }
 
   .hero__mark {
